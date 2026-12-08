@@ -1,0 +1,165 @@
+<script>
+/*
+ * ClientCo: A/B form interaction listener (Landing Page lead form test)
+ * Fires on DOM Ready, on /landing-page/ (A) and /landing-page-a/ (B) only.
+ * Read-only: never cancels or delays the submit, never reads typed values
+ * (only field labels, filled / empty counts and the chosen budget option). Pushes these dataLayer events:
+ *   ab_form_view    form is at least 50% on screen (once)
+ *   ab_form_start   first focus on a field (once)          + form_field
+ *   ab_form_submit  submit event (once)                    + form_duration_sec, fields_completed, fields_total
+ *   ab_form_abandon page hidden after a start, no submit   + form_field (last touched), form_duration_sec, fields_completed, fields_total
+ *   ab_form_error   browser validation or Page builder error     + form_field, error_type
+ *   ab_form_mode_select  B only: visitor switches between full and short form  (v26)
+ *   ab_contact_click     click on a WhatsApp or Calendly link   + contact_method  (v26)
+ * Every event carries form_mode ("full", or "short" when B's "I'm exploring ideas" is selected).
+ * ab_form_submit also carries budget_range: the option picked from the budget list, never typed text (v26).
+ * Every event also carries ab_test and ab_variant (A_original / B_new_form) in the push itself (v28).
+ * The GA4 tag "GA4 - ab_form events (Landing Page)" sends them with ab_variant.
+ * Remove after the test.
+ */
+(function () {
+  if (!/^\/landing-page(-a)?\/?$/i.test(location.pathname)) return;
+  var tries = 0;
+  // The form can be missing when DOM Ready fires (seen once on A in Preview), so retry for up to 10 s.
+  (function find() {
+    var f = document.querySelector('form.form-main, form.lead-form');
+    if (f) return init(f);
+    if (++tries < 20) setTimeout(find, 500);
+  })();
+
+function init(form) {
+  if (form.getAttribute('data-ab-track')) return;
+  form.setAttribute('data-ab-track', '1');
+
+  var dl = window.dataLayer = window.dataLayer || [];
+  var startedAt = 0, submitted = false, ended = false, lastField = '', errorsSent = {};
+
+  // B's form has data-mode="known" (full form) or "explore" (short form); A has no choice, so always "full".
+  function mode() { return form.getAttribute('data-mode') === 'explore' ? 'short' : 'full'; }
+  // v28: carry the test name and variant in the push itself. Site Kit's own GA4 install forwards these
+  // events without the GTM tag's parameters, so they arrived as "(not set)" in GA4 from 27 Nov.
+  var variant = /^\/landing-page-a\/?$/i.test(location.pathname) ? 'B_new_form' : 'A_original';
+  function push(name, extra) {
+    var o = { event: name, ab_test: 'landing_page_lead_form', ab_variant: variant,
+              form_field: undefined, form_duration_sec: undefined,
+              fields_completed: undefined, fields_total: undefined, error_type: undefined,
+              budget_range: undefined, contact_method: undefined, form_mode: mode() };
+    for (var k in extra) o[k] = extra[k];
+    dl.push(o);
+  }
+  function budget() {
+    var s = form.querySelector('select[name=budget_per_kit]');
+    if (!s || s.offsetParent === null || s.selectedIndex < 1) return 'not selected';
+    return s.options[s.selectedIndex].text.replace(/\s+/g, ' ').trim().slice(0, 40);
+  }
+  // Field label without the "(required)" suffix, so A and B report the same names.
+  function label(el) {
+    var g = el.closest && el.closest('.form-group');
+    var l = (el.labels && el.labels[0]) || (g && g.querySelector('label'));
+    var t = l ? l.textContent : (el.name || el.id || '');
+    return t.replace(/\(required\)|\*/gi, '').replace(/\s+/g, ' ').trim().slice(0, 50);
+  }
+  function groups() {
+    var out = [], gs = form.querySelectorAll('.form-group');
+    for (var i = 0; i < gs.length; i++) {
+      var f = gs[i].querySelector('input:not([type=hidden]):not([type=submit]), select, textarea');
+      if (f && gs[i].offsetParent !== null) out.push(gs[i]);
+    }
+    return out;
+  }
+  function filled(g) {
+    var fs = g.querySelectorAll('input:not([type=hidden]):not([type=submit]), select, textarea');
+    for (var i = 0; i < fs.length; i++) {
+      var f = fs[i];
+      if ((f.type === 'checkbox' || f.type === 'radio') ? f.checked : (f.value || '').trim() !== '') return true;
+    }
+    return false;
+  }
+  function counts() {
+    var gs = groups(), n = 0;
+    for (var i = 0; i < gs.length; i++) if (filled(gs[i])) n++;
+    return { fields_completed: n, fields_total: gs.length };
+  }
+  function duration() { return startedAt ? Math.round((Date.now() - startedAt) / 1000) : 0; }
+
+  // 1. View: half the form on screen, or half the screen filled by the form (A's form is taller than the screen)
+  if ('IntersectionObserver' in window) {
+    var steps = [];
+    for (var s = 0; s <= 20; s++) steps.push(s / 20);
+    var io = new IntersectionObserver(function (es) {
+      var e = es[0], need = Math.min(e.boundingClientRect.height, window.innerHeight) * 0.5;
+      if (e.isIntersecting && e.intersectionRect.height >= need) { push('ab_form_view', {}); io.disconnect(); }
+    }, { threshold: steps });
+    io.observe(form);
+  }
+  // 2. Start, and last field touched (for abandon)
+  form.addEventListener('focusin', function (e) {
+    var t = e.target;
+    if (!t || !/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(t.tagName) || t.type === 'submit') return;
+    lastField = label(t);
+    if (!startedAt) { startedAt = Date.now(); push('ab_form_start', { form_field: lastField }); }
+  }, true);
+  // 3. Submit with duration and completed fields
+  form.addEventListener('submit', function () {
+    if (submitted) return;
+    submitted = true;
+    var c = counts();
+    push('ab_form_submit', { form_duration_sec: duration(), fields_completed: c.fields_completed, fields_total: c.fields_total,
+      budget_range: mode() === 'full' ? budget() : undefined });
+  }, true);
+  // 4. Abandon: started, not submitted, page hidden or left
+  function abandon() {
+    if (!startedAt || submitted || ended) return;
+    ended = true;
+    var c = counts();
+    push('ab_form_abandon', { form_field: lastField, form_duration_sec: duration(),
+      fields_completed: c.fields_completed, fields_total: c.fields_total });
+  }
+  window.addEventListener('pagehide', abandon);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') abandon(); });
+  // 5. Errors: browser validation (per field, once) and Page builder error message.
+  // B's own script checks the email while typing, which also raises "invalid", so only count
+  // invalid fields within 2 s of a submit attempt (submit click or Enter in a field). (v26)
+  var attemptAt = 0;
+  form.addEventListener('click', function (e) {
+    if (e.target.closest && e.target.closest('[type=submit]')) attemptAt = Date.now();
+  }, true);
+  form.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target.tagName === 'INPUT') attemptAt = Date.now();
+  }, true);
+  form.addEventListener('invalid', function (e) {
+    if (Date.now() - attemptAt > 2000) return;
+    var f = label(e.target);
+    if (errorsSent['v:' + f]) return;
+    errorsSent['v:' + f] = 1;
+    push('ab_form_error', { form_field: f, error_type: 'validation' });
+  }, true);
+  if ('MutationObserver' in window) {
+    new MutationObserver(function () {
+      var m = form.querySelector('.message.error');
+      if (m && m.offsetParent !== null && !errorsSent.server) {
+        errorsSent.server = 1;
+        push('ab_form_error', { error_type: 'server' });
+      }
+    }).observe(form, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+  }
+  // 6. B: switch between full and short form (only real changes, not the default)
+  var lastMode = mode();
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('.lf-intent__opt')) return;
+    setTimeout(function () {
+      var m = mode();
+      if (m !== lastMode) { lastMode = m; push('ab_form_mode_select', {}); }
+    }, 0);
+  }, true);
+  // 7. WhatsApp and Calendly link clicks anywhere on the page
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a) return;
+    var h = a.href;
+    var m = /wa\.me|whatsapp\.com/i.test(h) ? 'whatsapp' : /calendly\.com/i.test(h) ? 'calendly' : '';
+    if (m) push('ab_contact_click', { contact_method: m });
+  }, true);
+}
+})();
+</script>

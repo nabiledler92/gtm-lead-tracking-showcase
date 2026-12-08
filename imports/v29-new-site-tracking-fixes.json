@@ -1,0 +1,608 @@
+{
+  "exportFormatVersion": 2,
+  "exportTime": "2026-12-02 23:34:36",
+  "containerVersion": {
+    "path": "accounts/1234567890/containers/123456789/versions/28",
+    "accountId": "1234567890",
+    "containerId": "123456789",
+    "containerVersionId": "28",
+    "container": {
+      "path": "accounts/1234567890/containers/123456789",
+      "accountId": "1234567890",
+      "containerId": "123456789",
+      "name": "example.com",
+      "publicId": "GTM-XXXXXXX",
+      "usageContext": [
+        "WEB"
+      ],
+      "fingerprint": "1795076046359",
+      "tagManagerUrl": "https://tagmanager.google.com/#/container/accounts/1234567890/containers/123456789/workspaces?apiLink=container",
+      "features": {
+        "supportUserPermissions": true,
+        "supportEnvironments": true,
+        "supportWorkspaces": true,
+        "supportGtagConfigs": false,
+        "supportBuiltInVariables": true,
+        "supportClients": false,
+        "supportFolders": true,
+        "supportTags": true,
+        "supportTemplates": true,
+        "supportTriggers": true,
+        "supportVariables": true,
+        "supportVersions": true,
+        "supportZones": true,
+        "supportTransformations": false
+      },
+      "tagIds": [
+        "GTM-XXXXXXX"
+      ]
+    },
+    "builtInVariable": [
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "PAGE_URL",
+        "name": "Page URL"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "PAGE_HOSTNAME",
+        "name": "Page Hostname"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "PAGE_PATH",
+        "name": "Page Path"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "REFERRER",
+        "name": "Referrer"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "EVENT",
+        "name": "Event"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "CLICK_ELEMENT",
+        "name": "Click Element"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "CLICK_CLASSES",
+        "name": "Click Classes"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "CLICK_ID",
+        "name": "Click ID"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "CLICK_TARGET",
+        "name": "Click Target"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "CLICK_URL",
+        "name": "Click URL"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "CLICK_TEXT",
+        "name": "Click Text"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "FORM_ELEMENT",
+        "name": "Form Element"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "FORM_CLASSES",
+        "name": "Form Classes"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "FORM_ID",
+        "name": "Form ID"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "FORM_TARGET",
+        "name": "Form Target"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "FORM_URL",
+        "name": "Form URL"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "FORM_TEXT",
+        "name": "Form Text"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "ERROR_MESSAGE",
+        "name": "Error Message"
+      }
+    ],
+    "tagManagerUrl": "https://tagmanager.google.com/#/versions/accounts/1234567890/containers/123456789/versions/28?apiLink=version",
+    "tag": [
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "tagId": "45",
+        "name": "Button Click To Form",
+        "type": "gaawe",
+        "parameter": [
+          {
+            "type": "BOOLEAN",
+            "key": "sendEcommerceData",
+            "value": "false"
+          },
+          {
+            "type": "LIST",
+            "key": "eventSettingsTable",
+            "list": [
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "button_name"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{Click Text}}"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "button_location"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{Page URL}}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "eventName",
+            "value": "button_click_to_form"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "measurementIdOverride",
+            "value": "G-XXXXXXXXXX"
+          }
+        ],
+        "firingTriggerId": [
+          "41",
+          "36",
+          "38",
+          "37",
+          "42",
+          "901"
+        ],
+        "blockingTriggerId": [
+          "75"
+        ],
+        "tagFiringOption": "UNLIMITED",
+        "monitoringMetadata": {
+          "type": "MAP"
+        },
+        "consentSettings": {
+          "consentStatus": "NOT_NEEDED"
+        }
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "tagId": "901",
+        "name": "GA4 - phone_click",
+        "type": "gaawe",
+        "parameter": [
+          {
+            "type": "BOOLEAN",
+            "key": "sendEcommerceData",
+            "value": "false"
+          },
+          {
+            "type": "LIST",
+            "key": "eventSettingsTable",
+            "list": [
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "button_name"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{Click Text}}"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "button_location"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{Page URL}}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "eventName",
+            "value": "phone_click"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "measurementIdOverride",
+            "value": "G-XXXXXXXXXX"
+          }
+        ],
+        "firingTriggerId": [
+          "902"
+        ],
+        "blockingTriggerId": [
+          "75"
+        ],
+        "tagFiringOption": "UNLIMITED",
+        "monitoringMetadata": {
+          "type": "MAP"
+        },
+        "consentSettings": {
+          "consentStatus": "NOT_NEEDED"
+        },
+        "notes": "v29: GA4 event phone_click on tel: links."
+      }
+    ],
+    "trigger": [
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "triggerId": "34",
+        "name": "Form Submit Thank You Element",
+        "type": "ELEMENT_VISIBILITY",
+        "fingerprint": "1773118681095",
+        "parameter": [
+          {
+            "type": "BOOLEAN",
+            "key": "useOnScreenDuration",
+            "value": "false"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "useDomChangeListener",
+            "value": "true"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "elementSelector",
+            "value": ".message.success, .done-title"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "firingFrequency",
+            "value": "ONCE"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "selectorType",
+            "value": "CSS"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "onScreenRatio",
+            "value": "1"
+          }
+        ],
+        "notes": "v29: .done-title = thank-you panel of the new lead-form (shown on builder/form/success)."
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "triggerId": "901",
+        "name": "Link Click - #contact CTA",
+        "type": "LINK_CLICK",
+        "notes": "v29: new-site CTAs (Start your project, Get a quote, Book an agency call...) link to #contact.",
+        "filter": [
+          {
+            "type": "MATCH_REGEX",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Click URL}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "#contact$"
+              }
+            ]
+          }
+        ],
+        "waitForTags": {
+          "type": "BOOLEAN",
+          "value": "false"
+        },
+        "checkValidation": {
+          "type": "BOOLEAN",
+          "value": "false"
+        },
+        "waitForTagsTimeout": {
+          "type": "TEMPLATE",
+          "value": "2000"
+        },
+        "uniqueTriggerId": {
+          "type": "TEMPLATE"
+        }
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "triggerId": "902",
+        "name": "Link Click - phone (tel links)",
+        "type": "LINK_CLICK",
+        "notes": "v29: click-to-call links.",
+        "filter": [
+          {
+            "type": "STARTS_WITH",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Click URL}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "tel:"
+              }
+            ]
+          }
+        ],
+        "waitForTags": {
+          "type": "BOOLEAN",
+          "value": "false"
+        },
+        "checkValidation": {
+          "type": "BOOLEAN",
+          "value": "false"
+        },
+        "waitForTagsTimeout": {
+          "type": "TEMPLATE",
+          "value": "2000"
+        },
+        "uniqueTriggerId": {
+          "type": "TEMPLATE"
+        }
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "triggerId": "41",
+        "name": "Get A Quote Button Click",
+        "type": "CLICK",
+        "filter": [
+          {
+            "type": "EQUALS",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Click ID}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "brxe-gujvwe"
+              }
+            ]
+          }
+        ],
+        "fingerprint": "1773124558807"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "triggerId": "36",
+        "name": "Contact Us Button Click",
+        "type": "CLICK",
+        "filter": [
+          {
+            "type": "CONTAINS",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Click ID}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "brxe-kpzajb"
+              }
+            ]
+          }
+        ],
+        "fingerprint": "1773124352405"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "triggerId": "38",
+        "name": "Get A Quote Today Button Click",
+        "type": "CLICK",
+        "filter": [
+          {
+            "type": "CONTAINS",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Click Text}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "Get A Quote Today!"
+              }
+            ]
+          }
+        ],
+        "fingerprint": "1773119358802"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "triggerId": "37",
+        "name": "Start your project Button Click",
+        "type": "CLICK",
+        "filter": [
+          {
+            "type": "CONTAINS",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Click ID}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "brxe-xrmgny"
+              }
+            ]
+          }
+        ],
+        "fingerprint": "1773124446760"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "triggerId": "42",
+        "name": "Explore B2B Solutions Button Click",
+        "type": "CLICK",
+        "filter": [
+          {
+            "type": "CONTAINS",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Click ID}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "brxe-cuyafu"
+              }
+            ]
+          }
+        ],
+        "fingerprint": "1773124733177"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "triggerId": "75",
+        "name": "Block - not live hostname (staging)",
+        "type": "CUSTOM_EVENT",
+        "customEventFilter": [
+          {
+            "type": "MATCH_REGEX",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{_event}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": ".*"
+              }
+            ]
+          }
+        ],
+        "filter": [
+          {
+            "type": "MATCH_REGEX",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Page Hostname}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "(^|\\.)ClientCo\\.com$"
+              },
+              {
+                "type": "BOOLEAN",
+                "key": "ignore_case",
+                "value": "true"
+              },
+              {
+                "type": "BOOLEAN",
+                "key": "negate",
+                "value": "true"
+              }
+            ]
+          }
+        ],
+        "fingerprint": "1796197765435",
+        "notes": "Exception on every tag. Fires on every event when the page is not on example.com (staging staging host, localhost, copies), so staging never sends GA4/Ads/LinkedIn data."
+      }
+    ],
+    "variable": []
+  }
+}

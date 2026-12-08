@@ -1,0 +1,240 @@
+<script>
+/*
+ * ClientCo — Attribution: Capture & Fill Hidden Fields (v2)
+ * GTM Custom HTML tag. Fire on: Initialization - All Pages.
+ *
+ * What it stores (cookies on .example.com):
+ *   lead_attr       first non-direct touch (same cookie/keys as v1, so existing visitors keep their history)
+ *   lead_attr_last  most recent non-direct touch (90 days)
+ *   lead_click      most recent ad click IDs (90 days, the Google Ads offline-import window)
+ *
+ * What it writes into every Page builder form (hidden inputs, created if missing):
+ *   utm_source / utm_medium / utm_campaign / utm_term / utm_content   first touch (unchanged meaning vs v1)
+ *   lt_source / lt_medium / lt_campaign                               last touch
+ *   gclid / gbraid / wbraid / fbclid / msclkid / ttclid / li_fat_id   click IDs
+ *   ga_client_id, landing_page, first_touch_date
+ * Fields are filled on page load, when forms appear later (popups, AJAX) and again at the moment of submit.
+ */
+(function () {
+  if (window.__lfAttrV2) return;            // guard against double firing
+  window.__lfAttrV2 = true;
+
+  // ---------------- Config ----------------
+  var FIRST_COOKIE = 'lead_attr';
+  var LAST_COOKIE  = 'lead_attr_last';
+  var CLICK_COOKIE = 'lead_click';
+  var FIRST_DAYS = 730, LAST_DAYS = 90, CLICK_DAYS = 90;
+  var FORM_SELECTOR = 'form.brxe-form';
+
+  // Hosts that are never a traffic source (own site, shop, payment/booking pages).
+  var INTERNAL_HOSTS = ['example.com', 'paypal.com', 'stripe.com', 'checkout.stripe.com', 'calendly.com'];
+
+  var CLICK_KEYS  = ['gclid', 'gbraid', 'wbraid', 'fbclid', 'msclkid', 'ttclid', 'li_fat_id'];
+  var GOOGLE_KEYS = ['gclid', 'gbraid', 'wbraid'];
+
+  // Source labels match what v1 already wrote to Pipedrive (google.com, bing.com, chatgpt.com, facebook ...)
+  // so existing reports and the 'google + cpc/pmax' Google Ads rule keep working.
+  var SEARCH = [ // [regex on host without www, source label]
+    [/^google\.[a-z]{2,3}(\.[a-z]{2})?$/, 'google.com'],
+    [/(^|\.)bing\.com$/, 'bing.com'],
+    [/(^|\.)search\.yahoo\.com$|^yahoo\.com$/, 'search.yahoo.com'],
+    [/^duckduckgo\.com$/, 'duckduckgo.com'],
+    [/(^|\.)baidu\.com$/, 'baidu.com'],
+    [/^yandex\.[a-z]{2,3}$/, 'yandex.com'],
+    [/(^|\.)naver\.com$/, 'naver.com'],
+    [/^ecosia\.org$/, 'ecosia.org'],
+    [/^search\.brave\.com$/, 'search.brave.com']
+  ];
+  var AI = { 'chatgpt.com': 'chatgpt.com', 'chat.openai.com': 'chatgpt.com', 'openai.com': 'chatgpt.com',
+             'perplexity.ai': 'perplexity.ai', 'gemini.google.com': 'gemini.google.com',
+             'copilot.microsoft.com': 'copilot.microsoft.com', 'claude.ai': 'claude.ai' };
+  var SOCIAL = { 'facebook.com': 'facebook', 'fb.com': 'facebook', 'instagram.com': 'instagram',
+                 'linkedin.com': 'linkedin', 'lnkd.in': 'linkedin', 'twitter.com': 'twitter',
+                 'x.com': 'twitter', 't.co': 'twitter', 'tiktok.com': 'tiktok',
+                 'youtube.com': 'youtube', 'youtu.be': 'youtube', 'pinterest.com': 'pinterest',
+                 'reddit.com': 'reddit', 'threads.net': 'threads' };
+
+  // ---------------- Cookies ----------------
+  var COOKIE_DOMAIN = (function () {
+    var p = location.hostname.split('.');
+    return p.length >= 2 && !/^\d+$/.test(p[p.length - 1]) ? '.' + p.slice(-2).join('.') : '';
+  })();
+  var SECURE = location.protocol === 'https:' ? '; Secure' : '';
+
+  function readRaw(name) {
+    var m = document.cookie.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]*)'));
+    return m ? m[1] : null;
+  }
+  function getCookie(name) {
+    var raw = readRaw(name);
+    if (!raw) return null;
+    try { return JSON.parse(decodeURIComponent(raw)); } catch (e) { return null; }
+  }
+  function setCookie(name, value, days) {
+    var exp = new Date(Date.now() + days * 864e5).toUTCString();
+    document.cookie = name + '=' + encodeURIComponent(JSON.stringify(value)) + '; expires=' + exp +
+      '; path=/' + (COOKIE_DOMAIN ? '; domain=' + COOKIE_DOMAIN : '') + '; SameSite=Lax' + SECURE;
+  }
+  // v1 wrote host-only cookies. Read them, delete them, and re-write on the shared domain.
+  function migrate(name) {
+    var before = getCookie(name);
+    document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+    return getCookie(name) || before;          // prefer an existing domain cookie
+  }
+
+  // ---------------- Helpers ----------------
+  function clean(v) {
+    if (v == null) return '';
+    v = String(v).replace(/\+/g, ' ').trim();
+    if (/^\{.*\}$/.test(v) || /\{[a-z_]+\}/i.test(v)) return '';   // unresolved ValueTrack, e.g. {campaign}
+    return v.slice(0, 200);
+  }
+  function hostIs(host, domain) {
+    return host === domain || host.slice(-(domain.length + 1)) === '.' + domain;
+  }
+  function inList(host, list) {
+    for (var i = 0; i < list.length; i++) if (hostIs(host, list[i])) return true;
+    return false;
+  }
+  function lookup(host, map) {
+    for (var d in map) if (map.hasOwnProperty(d) && hostIs(host, d)) return map[d];
+    return null;
+  }
+  function today() { return new Date().toISOString().slice(0, 10); }
+
+  // ---------------- Detection ----------------
+  var params = new URLSearchParams(location.search);
+  var p = function (k) { return clean(params.get(k)); };   // .get() returns the first value if UTMs are duplicated
+
+  var refHost = '';
+  try { if (document.referrer) refHost = new URL(document.referrer).hostname.toLowerCase().replace(/^www\./, ''); } catch (e) {}
+  var refInternal = refHost && inList(refHost, INTERNAL_HOSTS);
+
+  var clicks = {};
+  for (var i = 0; i < CLICK_KEYS.length; i++) { var cv = p(CLICK_KEYS[i]); if (cv) clicks[CLICK_KEYS[i]] = cv; }
+  var hasGoogleClick = !!(clicks.gclid || clicks.gbraid || clicks.wbraid);
+
+  function touch(source, medium, campaign, term, content) {
+    return { utm_source: source, utm_medium: medium, utm_campaign: campaign || '',
+             utm_term: term || '', utm_content: content || '' };
+  }
+
+  // Returns a touch for this page view, or null when it is a continuation/direct visit.
+  function detect() {
+    var src = p('utm_source');
+    if (src) {
+      var med = p('utm_medium');
+      if (!med) med = AI[src.toLowerCase().replace(/^www\./, '')] ? 'ai' : (hasGoogleClick ? 'cpc' : '');
+      return touch(src, med, p('utm_campaign'), p('utm_term'), p('utm_content'));
+    }
+    if (hasGoogleClick)  return touch('google',   'cpc', '(auto-tagged)');
+    if (clicks.msclkid)  return touch('bing',     'cpc', '(auto-tagged)');
+    if (clicks.ttclid)   return touch('tiktok',   'cpc', '(auto-tagged)');
+    if (clicks.li_fat_id) return touch('linkedin', 'cpc', '(auto-tagged)');
+
+    if (refHost && !refInternal) {
+      var ai = lookup(refHost, AI);                       // check before search: gemini.google.com
+      if (ai) return touch(ai, 'ai', '(ai referral)');
+      for (var j = 0; j < SEARCH.length; j++)
+        if (SEARCH[j][0].test(refHost)) return touch(SEARCH[j][1], 'organic', '(organic)', '(not provided)');
+      var so = lookup(refHost, SOCIAL);
+      if (so) return touch(so, 'social', '(organic social)');
+      return touch(refHost, 'referral', '(referral)');
+    }
+    // fbclid is added to organic Meta links too, so it is social, not paid, unless UTMs say otherwise.
+    if (clicks.fbclid) return touch('facebook', 'social', '(organic social)');
+    return null;                                          // direct, or internal navigation
+  }
+
+  var now = detect();
+  var landing = location.pathname;
+
+  // First touch: set once; a later non-direct touch replaces a (direct) first touch.
+  var first = migrate(FIRST_COOKIE);
+  var firstIsDirect = first && first.utm_source === '(direct)';
+  if (!first || (firstIsDirect && now)) {
+    first = now ? JSON.parse(JSON.stringify(now)) : touch('(direct)', '(none)', '(direct)');
+    first.landing_page = landing;
+    first.first_touch_date = today();
+  }
+  if (!first.landing_page) first.landing_page = '';
+  setCookie(FIRST_COOKIE, first, FIRST_DAYS);           // re-write: moves v1 cookies to the shared domain
+
+  // Last touch: updated by every non-direct touch.
+  var last = migrate(LAST_COOKIE);
+  if (now) { last = JSON.parse(JSON.stringify(now)); last.date = today(); setCookie(LAST_COOKIE, last, LAST_DAYS); }
+  else if (last) setCookie(LAST_COOKIE, last, LAST_DAYS);
+
+  // Click IDs: keep the latest per platform; a new Google click replaces older Google IDs.
+  var clickStore = migrate(CLICK_COOKIE);
+  if (!clickStore) {                                   // seed from v1 cookie, which held click IDs
+    clickStore = {};
+    for (var k = 0; k < CLICK_KEYS.length; k++) if (first[CLICK_KEYS[k]]) clickStore[CLICK_KEYS[k]] = first[CLICK_KEYS[k]];
+  }
+  if (hasGoogleClick) for (var g = 0; g < GOOGLE_KEYS.length; g++) delete clickStore[GOOGLE_KEYS[g]];
+  for (var c in clicks) if (clicks.hasOwnProperty(c)) clickStore[c] = clicks[c];
+  if (Object.keys(clickStore).length) setCookie(CLICK_COOKIE, clickStore, CLICK_DAYS);
+
+  // ---------------- Form filling ----------------
+  function gaClientId() {
+    var m = document.cookie.match(/(?:^|;\s*)_ga=GA\d+\.\d+\.(\d+\.\d+)/);
+    return m ? m[1] : '';
+  }
+  function values() {
+    var f = getCookie(FIRST_COOKIE) || first, l = getCookie(LAST_COOKIE) || {}, cl = getCookie(CLICK_COOKIE) || {};
+    var v = {
+      utm_source: f.utm_source, utm_medium: f.utm_medium, utm_campaign: f.utm_campaign,
+      utm_term: f.utm_term, utm_content: f.utm_content,
+      lt_source: l.utm_source || f.utm_source, lt_medium: l.utm_medium || f.utm_medium,
+      lt_campaign: l.utm_campaign || f.utm_campaign,
+      ga_client_id: gaClientId(), landing_page: f.landing_page || '', first_touch_date: f.first_touch_date || ''
+    };
+    for (var i = 0; i < CLICK_KEYS.length; i++) v[CLICK_KEYS[i]] = cl[CLICK_KEYS[i]] || '';
+    return v;
+  }
+  function fillForm(form) {
+    var v = values();
+    for (var key in v) {
+      if (!v.hasOwnProperty(key)) continue;
+      var el = form.querySelector('input[name="' + key + '"]');
+      if (!el) {
+        el = document.createElement('input');
+        el.type = 'hidden';
+        el.name = key;
+        form.appendChild(el);
+      }
+      el.value = v[key] || '';
+    }
+  }
+  function fillAll() {
+    var forms = document.querySelectorAll(FORM_SELECTOR);
+    for (var i = 0; i < forms.length; i++) fillForm(forms[i]);
+  }
+
+  // 1) On load
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fillAll);
+  else fillAll();
+
+  // 2) At submit time (capture phase runs before Page builder' own handler)
+  function onSubmitIntent(e) {
+    var t = e.target, form = t && t.closest ? t.closest(FORM_SELECTOR) : null;
+    if (form) fillForm(form);
+  }
+  document.addEventListener('submit', onSubmitIntent, true);
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t && t.closest && t.closest('button[type="submit"], input[type="submit"]')) onSubmitIntent(e);
+  }, true);
+
+  // 3) Forms added later (popups, load more, lazy sections)
+  if (window.MutationObserver) {
+    var pending = null;
+    new MutationObserver(function () {
+      if (pending) return;
+      pending = setTimeout(function () { pending = null; fillAll(); }, 100);
+    }).observe(document.documentElement, { childList: true, subtree: true });
+  }
+  document.addEventListener('builder/popup/open', fillAll);
+  document.addEventListener('builder/ajax/load_more/completed', fillAll);
+})();
+</script>

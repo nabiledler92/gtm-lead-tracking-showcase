@@ -1,0 +1,41 @@
+<script>
+(function () {
+  /* Prevent duplicate installation if the tag fires twice */
+  if (window.__sibformsClickTracker) { return; }
+  window.__sibformsClickTracker = true;
+
+  /**
+   * Attach a focus listener to every sibforms.com iframe we can find.
+   * Run this once now, and again whenever new nodes are added to the DOM.
+   */
+  function addListeners() {
+    var frames = document.querySelectorAll('iframe[src*="sibforms.com"]:not([data-sib-click-tracked])');
+    if (!frames.length) { return; }
+
+    for (var i = 0; i < frames.length; i++) {
+      (function (iframe) {
+        iframe.setAttribute('data-sib-click-tracked', 'true'); // avoid double binding
+
+        var alreadyPushed = false;
+        iframe.addEventListener('focus', function () {
+          if (alreadyPushed) { return; }       // only once per iframe per page‑view
+          alreadyPushed = true;
+
+          window.dataLayer = window.dataLayer || [];
+          window.dataLayer.push({
+            event: 'iframe_click',    // GTM trigger on this
+            iframeSrc: iframe.src              // handy for debugging / GA events
+          });
+        }, false);
+      })(frames[i]);
+    }
+  }
+
+  /* Initial run */
+  addListeners();
+
+  /* Watch for late‑loaded iframes (e.g. injected by scripts) */
+  var mo = new MutationObserver(addListeners);
+  mo.observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>

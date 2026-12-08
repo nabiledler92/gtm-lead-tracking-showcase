@@ -1,0 +1,180 @@
+<script>
+(function() {
+  var COOKIE_NAME = 'lead_attr';
+  var COOKIE_DAYS = 730;
+
+  function setCookie(name, value, days) {
+    var expires = new Date(Date.now() + days * 864e5).toUTCString();
+    document.cookie = name + '=' + encodeURIComponent(JSON.stringify(value)) +
+      '; expires=' + expires + '; path=/; SameSite=Lax';
+  }
+
+  function getCookie(name) {
+    var match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+    if (match) {
+      try { return JSON.parse(decodeURIComponent(match[2])); } catch(e) { return null; }
+    }
+    return null;
+  }
+
+  function getGAClientId() {
+    var match = document.cookie.match(/_ga=GA\d+\.\d+\.(\d+\.\d+)/);
+    return match ? match[1] : null;
+  }
+
+  function detectAttribution() {
+    var params     = new URLSearchParams(window.location.search);
+    var referrer   = document.referrer;
+    var refHost    = referrer ? new URL(referrer).hostname.replace('www.', '') : '';
+    var gaClientId = getGAClientId();
+
+    var clickIds = {
+      gclid:     params.get('gclid')     || '',
+      fbclid:    params.get('fbclid')    || '',
+      ttclid:    params.get('ttclid')    || '',
+      msclkid:   params.get('msclkid')   || '',
+      li_fat_id: params.get('li_fat_id') || ''
+    };
+
+    var base = { ga_client_id: gaClientId };
+    Object.assign(base, clickIds);
+
+    // Priority 1: UTM params
+    if (params.get('utm_source')) {
+      return Object.assign(base, {
+        utm_source:   params.get('utm_source'),
+        utm_medium:   params.get('utm_medium')   || '',
+        utm_campaign: params.get('utm_campaign') || '',
+        utm_term:     params.get('utm_term')     || '',
+        utm_content:  params.get('utm_content')  || ''
+      });
+    }
+
+    // Priority 2: Google Ads auto-tag
+    if (clickIds.gclid) {
+      return Object.assign(base, {
+        utm_source: 'google', utm_medium: 'cpc',
+        utm_campaign: '(auto-tagged)', utm_term: '', utm_content: ''
+      });
+    }
+
+    // Priority 3: Meta Ads
+    if (clickIds.fbclid) {
+      return Object.assign(base, {
+        utm_source: 'facebook', utm_medium: 'cpc',
+        utm_campaign: '(auto-tagged)', utm_term: '', utm_content: ''
+      });
+    }
+
+    // Priority 4: TikTok Ads
+    if (clickIds.ttclid) {
+      return Object.assign(base, {
+        utm_source: 'tiktok', utm_medium: 'cpc',
+        utm_campaign: '(auto-tagged)', utm_term: '', utm_content: ''
+      });
+    }
+
+    // Priority 5: Microsoft Ads
+    if (clickIds.msclkid) {
+      return Object.assign(base, {
+        utm_source: 'bing', utm_medium: 'cpc',
+        utm_campaign: '(auto-tagged)', utm_term: '', utm_content: ''
+      });
+    }
+
+    // Priority 6: LinkedIn Ads
+    if (clickIds.li_fat_id) {
+      return Object.assign(base, {
+        utm_source: 'linkedin', utm_medium: 'cpc',
+        utm_campaign: '(auto-tagged)', utm_term: '', utm_content: ''
+      });
+    }
+
+    // Priority 7: Direct
+    if (!referrer) {
+      return Object.assign(base, {
+        utm_source: '(direct)', utm_medium: '(none)',
+        utm_campaign: '(direct)', utm_term: '', utm_content: ''
+      });
+    }
+
+    // Priority 8: Organic search
+    var searchEngines = ['google','bing','yahoo','duckduckgo','baidu','yandex','naver'];
+    for (var i = 0; i < searchEngines.length; i++) {
+      if (refHost.indexOf(searchEngines[i]) !== -1) {
+        return Object.assign(base, {
+          utm_source: refHost, utm_medium: 'organic',
+          utm_campaign: '(organic)', utm_term: '(not provided)', utm_content: ''
+        });
+      }
+    }
+
+    // Priority 9: Organic social
+    var socialMap = {
+      'facebook.com': 'facebook', 'instagram.com': 'instagram',
+      'linkedin.com': 'linkedin',  'twitter.com': 'twitter',
+      'x.com': 'twitter',          'tiktok.com': 'tiktok',
+      'youtube.com': 'youtube',    'pinterest.com': 'pinterest'
+    };
+    for (var domain in socialMap) {
+      if (refHost.indexOf(domain) !== -1) {
+        return Object.assign(base, {
+          utm_source: socialMap[domain], utm_medium: 'social',
+          utm_campaign: '(organic social)', utm_term: '', utm_content: ''
+        });
+      }
+    }
+
+    // Priority 10: Referral
+    return Object.assign(base, {
+      utm_source: refHost, utm_medium: 'referral',
+      utm_campaign: '(referral)', utm_term: '', utm_content: ''
+    });
+  }
+
+  // Set cookie on first visit only (first-touch)
+  if (!getCookie(COOKIE_NAME)) {
+    setCookie(COOKIE_NAME, detectAttribution(), COOKIE_DAYS);
+  }
+
+  // Inject hidden fields into form if they don't exist, then fill values
+  function fillFields() {
+    var attr = getCookie(COOKIE_NAME);
+    if (!attr) return;
+
+    var form = document.querySelector('form.brxe-form');
+    if (!form) return;
+
+    var keys = ['utm_source','utm_medium','utm_campaign','utm_term','utm_content'];
+
+    keys.forEach(function(key) {
+      var el = form.querySelector('input[name="' + key + '"]');
+
+      // If field doesn't exist, create and inject it
+      if (!el) {
+        el = document.createElement('input');
+        el.type = 'hidden';
+        el.name = key;
+        form.appendChild(el);
+      }
+
+      el.value = attr[key] || '';
+    });
+  }
+
+  // Run on DOM ready
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', fillFields);
+  } else {
+    fillFields();
+  }
+
+  // Fallback: retry after 1s in case Page builder renders the form late
+  setTimeout(fillFields, 1000);
+
+  // Re-run on Page builder AJAX events
+  document.addEventListener('builder/ajax/load_more/completed', fillFields);
+  document.addEventListener('builder/popup/open', fillFields);
+
+})();
+</script>

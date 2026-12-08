@@ -1,0 +1,382 @@
+{
+  "exportFormatVersion": 2,
+  "exportTime": "2026-12-08 15:25:26",
+  "containerVersion": {
+    "path": "accounts/1234567890/containers/123456789/versions/29",
+    "accountId": "1234567890",
+    "containerId": "123456789",
+    "containerVersionId": "29",
+    "container": {
+      "path": "accounts/1234567890/containers/123456789",
+      "accountId": "1234567890",
+      "containerId": "123456789",
+      "name": "example.com",
+      "publicId": "GTM-XXXXXXX",
+      "usageContext": [
+        "WEB"
+      ],
+      "fingerprint": "1795076046359",
+      "tagManagerUrl": "https://tagmanager.google.com/#/container/accounts/1234567890/containers/123456789/workspaces?apiLink=container",
+      "features": {
+        "supportUserPermissions": true,
+        "supportEnvironments": true,
+        "supportWorkspaces": true,
+        "supportGtagConfigs": false,
+        "supportBuiltInVariables": true,
+        "supportClients": false,
+        "supportFolders": true,
+        "supportTags": true,
+        "supportTemplates": true,
+        "supportTriggers": true,
+        "supportVariables": true,
+        "supportVersions": true,
+        "supportZones": true,
+        "supportTransformations": false
+      },
+      "tagIds": [
+        "GTM-XXXXXXX"
+      ]
+    },
+    "builtInVariable": [
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "PAGE_URL",
+        "name": "Page URL"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "PAGE_HOSTNAME",
+        "name": "Page Hostname"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "PAGE_PATH",
+        "name": "Page Path"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "REFERRER",
+        "name": "Referrer"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "EVENT",
+        "name": "Event"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "CLICK_ELEMENT",
+        "name": "Click Element"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "CLICK_CLASSES",
+        "name": "Click Classes"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "CLICK_ID",
+        "name": "Click ID"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "CLICK_TARGET",
+        "name": "Click Target"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "CLICK_URL",
+        "name": "Click URL"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "CLICK_TEXT",
+        "name": "Click Text"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "FORM_ELEMENT",
+        "name": "Form Element"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "FORM_CLASSES",
+        "name": "Form Classes"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "FORM_ID",
+        "name": "Form ID"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "FORM_TARGET",
+        "name": "Form Target"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "FORM_URL",
+        "name": "Form URL"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "FORM_TEXT",
+        "name": "Form Text"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "ERROR_MESSAGE",
+        "name": "Error Message"
+      }
+    ],
+    "tagManagerUrl": "https://tagmanager.google.com/#/versions/accounts/1234567890/containers/123456789/versions/29?apiLink=version",
+    "tag": [
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "tagId": "22",
+        "name": "Google Ads Conversion Tracking (Click Book a call)",
+        "type": "awct",
+        "parameter": [
+          {
+            "type": "BOOLEAN",
+            "key": "enableNewCustomerReporting",
+            "value": "false"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "enableConversionLinker",
+            "value": "true"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "enableProductReporting",
+            "value": "false"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "conversionCookiePrefix",
+            "value": "_gcl"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "enableShippingData",
+            "value": "false"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "conversionId",
+            "value": "{{000000000}}"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "conversionLabel",
+            "value": "betxCMK6yccaEJyn18U_"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "rdp",
+            "value": "false"
+          }
+        ],
+        "firingTriggerId": [
+          "4",
+          "47"
+        ],
+        "blockingTriggerId": [
+          "75"
+        ],
+        "tagFiringOption": "ONCE_PER_EVENT",
+        "monitoringMetadata": {
+          "type": "MAP"
+        },
+        "consentSettings": {
+          "consentStatus": "NOT_NEEDED"
+        }
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "tagId": "17",
+        "name": "Tag AW",
+        "type": "googtag",
+        "parameter": [
+          {
+            "type": "TEMPLATE",
+            "key": "tagId",
+            "value": "AW-000000000"
+          }
+        ],
+        "firingTriggerId": [
+          "2147479573"
+        ],
+        "blockingTriggerId": [
+          "75"
+        ],
+        "tagFiringOption": "ONCE_PER_EVENT",
+        "monitoringMetadata": {
+          "type": "MAP"
+        },
+        "consentSettings": {
+          "consentStatus": "NOT_NEEDED"
+        }
+      }
+    ],
+    "trigger": [
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "triggerId": "4",
+        "name": "Book a Call",
+        "type": "LINK_CLICK",
+        "filter": [
+          {
+            "type": "CONTAINS",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Click URL}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "/book-a-call/"
+              }
+            ]
+          }
+        ],
+        "waitForTags": {
+          "type": "BOOLEAN",
+          "value": "false"
+        },
+        "checkValidation": {
+          "type": "BOOLEAN",
+          "value": "false"
+        },
+        "waitForTagsTimeout": {
+          "type": "TEMPLATE",
+          "value": "2000"
+        },
+        "uniqueTriggerId": {
+          "type": "TEMPLATE"
+        },
+        "fingerprint": "1753114216076"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "triggerId": "47",
+        "name": "Calendly Click",
+        "type": "CLICK",
+        "filter": [
+          {
+            "type": "CONTAINS",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Click URL}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "calendly.com"
+              }
+            ]
+          }
+        ],
+        "fingerprint": "1773124914587"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "triggerId": "75",
+        "name": "Block - not live hostname (staging)",
+        "type": "CUSTOM_EVENT",
+        "customEventFilter": [
+          {
+            "type": "MATCH_REGEX",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{_event}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": ".*"
+              }
+            ]
+          }
+        ],
+        "filter": [
+          {
+            "type": "MATCH_REGEX",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Page Hostname}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "(^|\\.)ClientCo\\.com$"
+              },
+              {
+                "type": "BOOLEAN",
+                "key": "ignore_case",
+                "value": "true"
+              },
+              {
+                "type": "BOOLEAN",
+                "key": "negate",
+                "value": "true"
+              }
+            ]
+          }
+        ],
+        "fingerprint": "1796197765435",
+        "notes": "Exception on every tag. Fires on every event when the page is not on example.com (staging staging host, localhost, copies), so staging never sends GA4/Ads/LinkedIn data."
+      }
+    ],
+    "variable": [
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "variableId": "15",
+        "name": "000000000",
+        "type": "c",
+        "parameter": [
+          {
+            "type": "TEMPLATE",
+            "key": "value",
+            "value": "000000000"
+          }
+        ],
+        "fingerprint": "1747225741525",
+        "formatValue": {}
+      }
+    ]
+  }
+}

@@ -1,0 +1,406 @@
+{
+  "exportFormatVersion": 2,
+  "exportTime": "2026-11-26 00:00:00",
+  "containerVersion": {
+    "path": "accounts/1234567890/containers/123456789/versions/0",
+    "accountId": "1234567890",
+    "containerId": "123456789",
+    "containerVersionId": "0",
+    "container": {
+      "path": "accounts/1234567890/containers/123456789",
+      "accountId": "1234567890",
+      "containerId": "123456789",
+      "name": "example.com",
+      "publicId": "GTM-XXXXXXX",
+      "usageContext": [
+        "WEB"
+      ],
+      "fingerprint": "1795076046359",
+      "tagManagerUrl": "https://tagmanager.google.com/#/container/accounts/1234567890/containers/123456789/workspaces?apiLink=container",
+      "features": {
+        "supportUserPermissions": true,
+        "supportEnvironments": true,
+        "supportWorkspaces": true,
+        "supportGtagConfigs": false,
+        "supportBuiltInVariables": true,
+        "supportClients": false,
+        "supportFolders": true,
+        "supportTags": true,
+        "supportTemplates": true,
+        "supportTriggers": true,
+        "supportVariables": true,
+        "supportVersions": true,
+        "supportZones": true,
+        "supportTransformations": false
+      },
+      "tagIds": [
+        "GTM-XXXXXXX"
+      ]
+    },
+    "tag": [
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "tagId": "917",
+        "name": "cHTML - AB form interaction listener (Landing Page)",
+        "type": "html",
+        "notes": "Read-only listener: pushes ab_form_* events. Source: custom-html/ab-form-interaction-listener.html. Remove after the test.",
+        "parameter": [
+          {
+            "type": "TEMPLATE",
+            "key": "html",
+            "value": "<script>\n/*\n * ClientCo: A/B form interaction listener (Landing Page lead form test)\n * Fires on DOM Ready, on /landing-page/ (A) and /landing-page-a/ (B) only.\n * Read-only: never cancels or delays the submit, never reads field values\n * (only field labels and filled / empty counts). Pushes these dataLayer events:\n *   ab_form_view    form is at least 50% on screen (once)\n *   ab_form_start   first focus on a field (once)          + form_field\n *   ab_form_submit  submit event (once)                    + form_duration_sec, fields_completed, fields_total\n *   ab_form_abandon page hidden after a start, no submit   + form_field (last touched), form_duration_sec, fields_completed, fields_total\n *   ab_form_error   browser validation or Page builder error     + form_field, error_type\n * The GA4 tag \"GA4 - ab_form events (Landing Page)\" sends them with ab_variant.\n * Remove after the test.\n */\n(function () {\n  if (!/^\\/landing-page(-a)?\\/?$/i.test(location.pathname)) return;\n  var tries = 0;\n  // The form can be missing when DOM Ready fires (seen once on A in Preview), so retry for up to 10 s.\n  (function find() {\n    var f = document.querySelector('form.form-main, form.lead-form');\n    if (f) return init(f);\n    if (++tries < 20) setTimeout(find, 500);\n  })();\n\nfunction init(form) {\n  if (form.getAttribute('data-ab-track')) return;\n  form.setAttribute('data-ab-track', '1');\n\n  var dl = window.dataLayer = window.dataLayer || [];\n  var startedAt = 0, submitted = false, ended = false, lastField = '', errorsSent = {};\n\n  function push(name, extra) {\n    var o = { event: name, form_field: undefined, form_duration_sec: undefined,\n              fields_completed: undefined, fields_total: undefined, error_type: undefined };\n    for (var k in extra) o[k] = extra[k];\n    dl.push(o);\n  }\n  // Field label without the \"(required)\" suffix, so A and B report the same names.\n  function label(el) {\n    var g = el.closest && el.closest('.form-group');\n    var l = (el.labels && el.labels[0]) || (g && g.querySelector('label'));\n    var t = l ? l.textContent : (el.name || el.id || '');\n    return t.replace(/\\(required\\)|\\*/gi, '').replace(/\\s+/g, ' ').trim().slice(0, 50);\n  }\n  function groups() {\n    var out = [], gs = form.querySelectorAll('.form-group');\n    for (var i = 0; i < gs.length; i++) {\n      var f = gs[i].querySelector('input:not([type=hidden]):not([type=submit]), select, textarea');\n      if (f && gs[i].offsetParent !== null) out.push(gs[i]);\n    }\n    return out;\n  }\n  function filled(g) {\n    var fs = g.querySelectorAll('input:not([type=hidden]):not([type=submit]), select, textarea');\n    for (var i = 0; i < fs.length; i++) {\n      var f = fs[i];\n      if ((f.type === 'checkbox' || f.type === 'radio') ? f.checked : (f.value || '').trim() !== '') return true;\n    }\n    return false;\n  }\n  function counts() {\n    var gs = groups(), n = 0;\n    for (var i = 0; i < gs.length; i++) if (filled(gs[i])) n++;\n    return { fields_completed: n, fields_total: gs.length };\n  }\n  function duration() { return startedAt ? Math.round((Date.now() - startedAt) / 1000) : 0; }\n\n  // 1. View: half the form on screen, or half the screen filled by the form (A's form is taller than the screen)\n  if ('IntersectionObserver' in window) {\n    var steps = [];\n    for (var s = 0; s <= 20; s++) steps.push(s / 20);\n    var io = new IntersectionObserver(function (es) {\n      var e = es[0], need = Math.min(e.boundingClientRect.height, window.innerHeight) * 0.5;\n      if (e.isIntersecting && e.intersectionRect.height >= need) { push('ab_form_view', {}); io.disconnect(); }\n    }, { threshold: steps });\n    io.observe(form);\n  }\n  // 2. Start, and last field touched (for abandon)\n  form.addEventListener('focusin', function (e) {\n    var t = e.target;\n    if (!t || !/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(t.tagName) || t.type === 'submit') return;\n    lastField = label(t);\n    if (!startedAt) { startedAt = Date.now(); push('ab_form_start', { form_field: lastField }); }\n  }, true);\n  // 3. Submit with duration and completed fields\n  form.addEventListener('submit', function () {\n    if (submitted) return;\n    submitted = true;\n    var c = counts();\n    push('ab_form_submit', { form_duration_sec: duration(), fields_completed: c.fields_completed, fields_total: c.fields_total });\n  }, true);\n  // 4. Abandon: started, not submitted, page hidden or left\n  function abandon() {\n    if (!startedAt || submitted || ended) return;\n    ended = true;\n    var c = counts();\n    push('ab_form_abandon', { form_field: lastField, form_duration_sec: duration(),\n      fields_completed: c.fields_completed, fields_total: c.fields_total });\n  }\n  window.addEventListener('pagehide', abandon);\n  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') abandon(); });\n  // 5. Errors: browser validation (per field, once) and Page builder error message\n  form.addEventListener('invalid', function (e) {\n    var f = label(e.target);\n    if (errorsSent['v:' + f]) return;\n    errorsSent['v:' + f] = 1;\n    push('ab_form_error', { form_field: f, error_type: 'validation' });\n  }, true);\n  if ('MutationObserver' in window) {\n    new MutationObserver(function () {\n      var m = form.querySelector('.message.error');\n      if (m && m.offsetParent !== null && !errorsSent.server) {\n        errorsSent.server = 1;\n        push('ab_form_error', { error_type: 'server' });\n      }\n    }).observe(form, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });\n  }\n}\n})();\n</script>"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "supportDocumentWrite",
+            "value": "false"
+          }
+        ],
+        "firingTriggerId": [
+          "915"
+        ],
+        "tagFiringOption": "ONCE_PER_EVENT",
+        "monitoringMetadata": {
+          "type": "MAP"
+        },
+        "consentSettings": {
+          "consentStatus": "NOT_NEEDED"
+        }
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "tagId": "918",
+        "name": "GA4 - ab_form events (Landing Page)",
+        "type": "gaawe",
+        "notes": "Sends ab_form_view/start/submit/abandon/error to GA4. GA4 only, not for Google Ads. Remove after the test.",
+        "parameter": [
+          {
+            "type": "BOOLEAN",
+            "key": "sendEcommerceData",
+            "value": "false"
+          },
+          {
+            "type": "LIST",
+            "key": "eventSettingsTable",
+            "list": [
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "ab_test"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "landing_page_lead_form"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "ab_variant"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{RegEx - AB Variant (Landing Page)}}"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "form_field"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{DLV - form_field}}"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "form_duration_sec"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{DLV - form_duration_sec}}"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "fields_completed"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{DLV - fields_completed}}"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "fields_total"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{DLV - fields_total}}"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "error_type"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{DLV - error_type}}"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "eventName",
+            "value": "{{Event}}"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "measurementIdOverride",
+            "value": "G-XXXXXXXXXX"
+          }
+        ],
+        "firingTriggerId": [
+          "916"
+        ],
+        "tagFiringOption": "ONCE_PER_EVENT",
+        "monitoringMetadata": {
+          "type": "MAP"
+        },
+        "consentSettings": {
+          "consentStatus": "NOT_NEEDED"
+        }
+      }
+    ],
+    "trigger": [
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "triggerId": "915",
+        "name": "DOM Ready - LP A/B pages",
+        "type": "DOM_READY",
+        "filter": [
+          {
+            "type": "MATCH_REGEX",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Page Path}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "^/landing-page(-a)?/?$"
+              },
+              {
+                "type": "BOOLEAN",
+                "key": "ignore_case",
+                "value": "true"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "triggerId": "916",
+        "name": "CE - ab_form events",
+        "type": "CUSTOM_EVENT",
+        "customEventFilter": [
+          {
+            "type": "MATCH_REGEX",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{_event}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "^ab_form_(view|start|submit|abandon|error)$"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "variable": [
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "variableId": "910",
+        "name": "DLV - form_field",
+        "type": "v",
+        "notes": "A/B form interaction test (Landing Page). Remove after the test.",
+        "parameter": [
+          {
+            "type": "INTEGER",
+            "key": "dataLayerVersion",
+            "value": "2"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "setDefaultValue",
+            "value": "false"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "name",
+            "value": "form_field"
+          }
+        ],
+        "formatValue": {}
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "variableId": "911",
+        "name": "DLV - form_duration_sec",
+        "type": "v",
+        "notes": "A/B form interaction test (Landing Page). Remove after the test.",
+        "parameter": [
+          {
+            "type": "INTEGER",
+            "key": "dataLayerVersion",
+            "value": "2"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "setDefaultValue",
+            "value": "false"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "name",
+            "value": "form_duration_sec"
+          }
+        ],
+        "formatValue": {}
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "variableId": "912",
+        "name": "DLV - fields_completed",
+        "type": "v",
+        "notes": "A/B form interaction test (Landing Page). Remove after the test.",
+        "parameter": [
+          {
+            "type": "INTEGER",
+            "key": "dataLayerVersion",
+            "value": "2"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "setDefaultValue",
+            "value": "false"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "name",
+            "value": "fields_completed"
+          }
+        ],
+        "formatValue": {}
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "variableId": "913",
+        "name": "DLV - fields_total",
+        "type": "v",
+        "notes": "A/B form interaction test (Landing Page). Remove after the test.",
+        "parameter": [
+          {
+            "type": "INTEGER",
+            "key": "dataLayerVersion",
+            "value": "2"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "setDefaultValue",
+            "value": "false"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "name",
+            "value": "fields_total"
+          }
+        ],
+        "formatValue": {}
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "variableId": "914",
+        "name": "DLV - error_type",
+        "type": "v",
+        "notes": "A/B form interaction test (Landing Page). Remove after the test.",
+        "parameter": [
+          {
+            "type": "INTEGER",
+            "key": "dataLayerVersion",
+            "value": "2"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "setDefaultValue",
+            "value": "false"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "name",
+            "value": "error_type"
+          }
+        ],
+        "formatValue": {}
+      }
+    ]
+  }
+}

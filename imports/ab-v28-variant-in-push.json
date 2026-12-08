@@ -1,0 +1,271 @@
+{
+  "exportFormatVersion": 2,
+  "exportTime": "2026-12-02 23:04:39",
+  "containerVersion": {
+    "path": "accounts/1234567890/containers/123456789/versions/0",
+    "accountId": "1234567890",
+    "containerId": "123456789",
+    "containerVersionId": "0",
+    "container": {
+      "path": "accounts/1234567890/containers/123456789",
+      "accountId": "1234567890",
+      "containerId": "123456789",
+      "name": "example.com",
+      "publicId": "GTM-XXXXXXX",
+      "usageContext": [
+        "WEB"
+      ],
+      "fingerprint": "1795076046359",
+      "tagManagerUrl": "https://tagmanager.google.com/#/container/accounts/1234567890/containers/123456789/workspaces?apiLink=container",
+      "features": {
+        "supportUserPermissions": true,
+        "supportEnvironments": true,
+        "supportWorkspaces": true,
+        "supportGtagConfigs": false,
+        "supportBuiltInVariables": true,
+        "supportClients": false,
+        "supportFolders": true,
+        "supportTags": true,
+        "supportTemplates": true,
+        "supportTriggers": true,
+        "supportVariables": true,
+        "supportVersions": true,
+        "supportZones": true,
+        "supportTransformations": false
+      },
+      "tagIds": [
+        "GTM-XXXXXXX"
+      ]
+    },
+    "builtInVariable": [
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "PAGE_URL",
+        "name": "Page URL"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "PAGE_HOSTNAME",
+        "name": "Page Hostname"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "PAGE_PATH",
+        "name": "Page Path"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "REFERRER",
+        "name": "Referrer"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "EVENT",
+        "name": "Event"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "CLICK_ELEMENT",
+        "name": "Click Element"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "CLICK_CLASSES",
+        "name": "Click Classes"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "CLICK_ID",
+        "name": "Click ID"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "CLICK_TARGET",
+        "name": "Click Target"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "CLICK_URL",
+        "name": "Click URL"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "CLICK_TEXT",
+        "name": "Click Text"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "FORM_ELEMENT",
+        "name": "Form Element"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "FORM_CLASSES",
+        "name": "Form Classes"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "FORM_ID",
+        "name": "Form ID"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "FORM_TARGET",
+        "name": "Form Target"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "FORM_URL",
+        "name": "Form URL"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "FORM_TEXT",
+        "name": "Form Text"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "type": "ERROR_MESSAGE",
+        "name": "Error Message"
+      }
+    ],
+    "tagManagerUrl": "https://tagmanager.google.com/#/versions/accounts/1234567890/containers/123456789/versions/26?apiLink=version",
+    "tag": [
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "tagId": "68",
+        "name": "cHTML - AB form interaction listener (Landing Page)",
+        "type": "html",
+        "notes": "Read-only listener: pushes ab_form_* events, each with ab_test and ab_variant (v28). Source: custom-html/ab-form-interaction-listener.html. Remove after the test.",
+        "parameter": [
+          {
+            "type": "TEMPLATE",
+            "key": "html",
+            "value": "<script>\n/*\n * ClientCo: A/B form interaction listener (Landing Page lead form test)\n * Fires on DOM Ready, on /landing-page/ (A) and /landing-page-a/ (B) only.\n * Read-only: never cancels or delays the submit, never reads typed values\n * (only field labels, filled / empty counts and the chosen budget option). Pushes these dataLayer events:\n *   ab_form_view    form is at least 50% on screen (once)\n *   ab_form_start   first focus on a field (once)          + form_field\n *   ab_form_submit  submit event (once)                    + form_duration_sec, fields_completed, fields_total\n *   ab_form_abandon page hidden after a start, no submit   + form_field (last touched), form_duration_sec, fields_completed, fields_total\n *   ab_form_error   browser validation or Page builder error     + form_field, error_type\n *   ab_form_mode_select  B only: visitor switches between full and short form  (v26)\n *   ab_contact_click     click on a WhatsApp or Calendly link   + contact_method  (v26)\n * Every event carries form_mode (\"full\", or \"short\" when B's \"I'm exploring ideas\" is selected).\n * ab_form_submit also carries budget_range: the option picked from the budget list, never typed text (v26).\n * Every event also carries ab_test and ab_variant (A_original / B_new_form) in the push itself (v28).\n * The GA4 tag \"GA4 - ab_form events (Landing Page)\" sends them with ab_variant.\n * Remove after the test.\n */\n(function () {\n  if (!/^\\/landing-page(-a)?\\/?$/i.test(location.pathname)) return;\n  var tries = 0;\n  // The form can be missing when DOM Ready fires (seen once on A in Preview), so retry for up to 10 s.\n  (function find() {\n    var f = document.querySelector('form.form-main, form.lead-form');\n    if (f) return init(f);\n    if (++tries < 20) setTimeout(find, 500);\n  })();\n\nfunction init(form) {\n  if (form.getAttribute('data-ab-track')) return;\n  form.setAttribute('data-ab-track', '1');\n\n  var dl = window.dataLayer = window.dataLayer || [];\n  var startedAt = 0, submitted = false, ended = false, lastField = '', errorsSent = {};\n\n  // B's form has data-mode=\"known\" (full form) or \"explore\" (short form); A has no choice, so always \"full\".\n  function mode() { return form.getAttribute('data-mode') === 'explore' ? 'short' : 'full'; }\n  // v28: carry the test name and variant in the push itself. Site Kit's own GA4 install forwards these\n  // events without the GTM tag's parameters, so they arrived as \"(not set)\" in GA4 from 27 Nov.\n  var variant = /^\\/landing-page-a\\/?$/i.test(location.pathname) ? 'B_new_form' : 'A_original';\n  function push(name, extra) {\n    var o = { event: name, ab_test: 'landing_page_lead_form', ab_variant: variant,\n              form_field: undefined, form_duration_sec: undefined,\n              fields_completed: undefined, fields_total: undefined, error_type: undefined,\n              budget_range: undefined, contact_method: undefined, form_mode: mode() };\n    for (var k in extra) o[k] = extra[k];\n    dl.push(o);\n  }\n  function budget() {\n    var s = form.querySelector('select[name=budget_per_kit]');\n    if (!s || s.offsetParent === null || s.selectedIndex < 1) return 'not selected';\n    return s.options[s.selectedIndex].text.replace(/\\s+/g, ' ').trim().slice(0, 40);\n  }\n  // Field label without the \"(required)\" suffix, so A and B report the same names.\n  function label(el) {\n    var g = el.closest && el.closest('.form-group');\n    var l = (el.labels && el.labels[0]) || (g && g.querySelector('label'));\n    var t = l ? l.textContent : (el.name || el.id || '');\n    return t.replace(/\\(required\\)|\\*/gi, '').replace(/\\s+/g, ' ').trim().slice(0, 50);\n  }\n  function groups() {\n    var out = [], gs = form.querySelectorAll('.form-group');\n    for (var i = 0; i < gs.length; i++) {\n      var f = gs[i].querySelector('input:not([type=hidden]):not([type=submit]), select, textarea');\n      if (f && gs[i].offsetParent !== null) out.push(gs[i]);\n    }\n    return out;\n  }\n  function filled(g) {\n    var fs = g.querySelectorAll('input:not([type=hidden]):not([type=submit]), select, textarea');\n    for (var i = 0; i < fs.length; i++) {\n      var f = fs[i];\n      if ((f.type === 'checkbox' || f.type === 'radio') ? f.checked : (f.value || '').trim() !== '') return true;\n    }\n    return false;\n  }\n  function counts() {\n    var gs = groups(), n = 0;\n    for (var i = 0; i < gs.length; i++) if (filled(gs[i])) n++;\n    return { fields_completed: n, fields_total: gs.length };\n  }\n  function duration() { return startedAt ? Math.round((Date.now() - startedAt) / 1000) : 0; }\n\n  // 1. View: half the form on screen, or half the screen filled by the form (A's form is taller than the screen)\n  if ('IntersectionObserver' in window) {\n    var steps = [];\n    for (var s = 0; s <= 20; s++) steps.push(s / 20);\n    var io = new IntersectionObserver(function (es) {\n      var e = es[0], need = Math.min(e.boundingClientRect.height, window.innerHeight) * 0.5;\n      if (e.isIntersecting && e.intersectionRect.height >= need) { push('ab_form_view', {}); io.disconnect(); }\n    }, { threshold: steps });\n    io.observe(form);\n  }\n  // 2. Start, and last field touched (for abandon)\n  form.addEventListener('focusin', function (e) {\n    var t = e.target;\n    if (!t || !/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(t.tagName) || t.type === 'submit') return;\n    lastField = label(t);\n    if (!startedAt) { startedAt = Date.now(); push('ab_form_start', { form_field: lastField }); }\n  }, true);\n  // 3. Submit with duration and completed fields\n  form.addEventListener('submit', function () {\n    if (submitted) return;\n    submitted = true;\n    var c = counts();\n    push('ab_form_submit', { form_duration_sec: duration(), fields_completed: c.fields_completed, fields_total: c.fields_total,\n      budget_range: mode() === 'full' ? budget() : undefined });\n  }, true);\n  // 4. Abandon: started, not submitted, page hidden or left\n  function abandon() {\n    if (!startedAt || submitted || ended) return;\n    ended = true;\n    var c = counts();\n    push('ab_form_abandon', { form_field: lastField, form_duration_sec: duration(),\n      fields_completed: c.fields_completed, fields_total: c.fields_total });\n  }\n  window.addEventListener('pagehide', abandon);\n  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') abandon(); });\n  // 5. Errors: browser validation (per field, once) and Page builder error message.\n  // B's own script checks the email while typing, which also raises \"invalid\", so only count\n  // invalid fields within 2 s of a submit attempt (submit click or Enter in a field). (v26)\n  var attemptAt = 0;\n  form.addEventListener('click', function (e) {\n    if (e.target.closest && e.target.closest('[type=submit]')) attemptAt = Date.now();\n  }, true);\n  form.addEventListener('keydown', function (e) {\n    if (e.key === 'Enter' && e.target.tagName === 'INPUT') attemptAt = Date.now();\n  }, true);\n  form.addEventListener('invalid', function (e) {\n    if (Date.now() - attemptAt > 2000) return;\n    var f = label(e.target);\n    if (errorsSent['v:' + f]) return;\n    errorsSent['v:' + f] = 1;\n    push('ab_form_error', { form_field: f, error_type: 'validation' });\n  }, true);\n  if ('MutationObserver' in window) {\n    new MutationObserver(function () {\n      var m = form.querySelector('.message.error');\n      if (m && m.offsetParent !== null && !errorsSent.server) {\n        errorsSent.server = 1;\n        push('ab_form_error', { error_type: 'server' });\n      }\n    }).observe(form, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });\n  }\n  // 6. B: switch between full and short form (only real changes, not the default)\n  var lastMode = mode();\n  document.addEventListener('click', function (e) {\n    if (!e.target.closest || !e.target.closest('.lf-intent__opt')) return;\n    setTimeout(function () {\n      var m = mode();\n      if (m !== lastMode) { lastMode = m; push('ab_form_mode_select', {}); }\n    }, 0);\n  }, true);\n  // 7. WhatsApp and Calendly link clicks anywhere on the page\n  document.addEventListener('click', function (e) {\n    var a = e.target.closest && e.target.closest('a[href]');\n    if (!a) return;\n    var h = a.href;\n    var m = /wa\\.me|whatsapp\\.com/i.test(h) ? 'whatsapp' : /calendly\\.com/i.test(h) ? 'calendly' : '';\n    if (m) push('ab_contact_click', { contact_method: m });\n  }, true);\n}\n})();\n</script>\n"
+          },
+          {
+            "type": "BOOLEAN",
+            "key": "supportDocumentWrite",
+            "value": "false"
+          }
+        ],
+        "firingTriggerId": [
+          "67"
+        ],
+        "tagFiringOption": "ONCE_PER_EVENT",
+        "monitoringMetadata": {
+          "type": "MAP"
+        },
+        "consentSettings": {
+          "consentStatus": "NOT_NEEDED"
+        },
+        "blockingTriggerId": [
+          "900"
+        ]
+      }
+    ],
+    "trigger": [
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "triggerId": "67",
+        "name": "DOM Ready - LP A/B pages",
+        "type": "DOM_READY",
+        "filter": [
+          {
+            "type": "MATCH_REGEX",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Page Path}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "^/landing-page(-a)?/?$"
+              },
+              {
+                "type": "BOOLEAN",
+                "key": "ignore_case",
+                "value": "true"
+              }
+            ]
+          }
+        ],
+        "fingerprint": "1795656552555"
+      },
+      {
+        "accountId": "1234567890",
+        "containerId": "123456789",
+        "triggerId": "900",
+        "name": "Block - not live hostname (staging)",
+        "type": "CUSTOM_EVENT",
+        "notes": "Exception on every tag. Fires on every event when the page is not on example.com (staging staging host, localhost, copies), so staging never sends GA4/Ads/LinkedIn data.",
+        "customEventFilter": [
+          {
+            "type": "MATCH_REGEX",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{_event}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": ".*"
+              }
+            ]
+          }
+        ],
+        "filter": [
+          {
+            "type": "MATCH_REGEX",
+            "parameter": [
+              {
+                "type": "TEMPLATE",
+                "key": "arg0",
+                "value": "{{Page Hostname}}"
+              },
+              {
+                "type": "TEMPLATE",
+                "key": "arg1",
+                "value": "(^|\\.)ClientCo\\.com$"
+              },
+              {
+                "type": "BOOLEAN",
+                "key": "ignore_case",
+                "value": "true"
+              },
+              {
+                "type": "BOOLEAN",
+                "key": "negate",
+                "value": "true"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
